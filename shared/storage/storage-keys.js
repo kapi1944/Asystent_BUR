@@ -31,7 +31,10 @@
     ODCISK_TERMINU_BUR_PRZYGOTOWANEGO_HARMONOGRAMU: "odciskTerminuBurPrzygotowanegoHarmonogramu",
     AKTYWNA_SERIA_OGŁOSZEŃ_BUR: "aktywnaSeriaOgloszenBur",
     STAN_WALIDACJI_BUR: "stanWalidacjiBur",
-    STAN_PANELU_BUR: "stanPaneluBur"
+    STAN_PANELU_BUR: "stanPaneluBur",
+    SESJA_REFRESH_BUR: "sesjaRefreshBur",
+    RAPORT_REFRESH_BUR: "raportRefreshBur",
+    USTAWIENIA_REFRESH_BUR: "ustawieniaRefreshBur"
   });
 
   globalny.BurAsystent = przestrzeń;

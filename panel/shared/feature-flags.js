@@ -5,7 +5,7 @@
   panel.konfiguracja = Object.freeze({
     features: Object.freeze({
       refresh: Object.freeze({
-        enabled: false,
+        enabled: true,
         autoCorrection: false,
         autoPublish: false
       })

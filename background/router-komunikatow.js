@@ -44,6 +44,14 @@
         .catch(function zwróćBłąd(błąd) { return { typ: komunikaty.BŁĄD_IMPORTU_SZKOLENIA, wynik: { ok: false, błąd: błąd.message || "Nie udało się pobrać danych szkolenia IIST." } }; });
     });
 
+    const koordynatorRefresh = zależności.koordynatorRefresh || przestrzeń.utwórzKoordynatorRefresh();
+    router.zarejestruj(komunikaty.REFRESH_SESJA, function obsłużRefresh(wiadomość, nadawca) {
+      if (nadawca?.url !== globalny.chrome?.runtime?.getURL("panel/panel.html")) {
+        throw new Error("Zmiana sesji Refresh jest dostępna z panelu Asystenta.");
+      }
+      return koordynatorRefresh.obsłuż(wiadomość);
+    });
+
     return router;
   }
 

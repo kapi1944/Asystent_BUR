@@ -132,7 +132,7 @@
   const routerPanelu = przestrzeń.panel.router.utwórzRouterPanelu({
     dokument: document,
     stanPanelu: stanPanelu,
-    dozwoloneZakładki: ["semper", "terminy", "seria", "checklista", "harmonogram", "diagnostyka"],
+    dozwoloneZakładki: Array.from(document.querySelectorAll("[data-przelacz-zakladke]"), function pobierzNazwę(przycisk) { return przycisk.dataset.przelaczZakladke; }),
     zapiszStan: function zapiszStanRoutera(stan) {
       if (!storageApi.czyDostępny("session")) {
         return;

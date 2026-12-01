@@ -1085,6 +1085,7 @@ li + li {
   font: inherit;
   text-align: left;
   cursor: pointer;
+  user-select: text;
 }
 
 .pozycja-walidacji:focus-visible {
@@ -1163,8 +1164,70 @@ body[data-aktywna-zakladka="terminy"] .karta[data-zakladki~="terminy"],
 body[data-aktywna-zakladka="seria"] .karta[data-zakladki~="seria"],
 body[data-aktywna-zakladka="checklista"] .karta[data-zakladki~="checklista"],
 body[data-aktywna-zakladka="harmonogram"] .karta[data-zakladki~="harmonogram"],
-body[data-aktywna-zakladka="diagnostyka"] .karta[data-zakladki~="diagnostyka"] {
+body[data-aktywna-zakladka="diagnostyka"] .karta[data-zakladki~="diagnostyka"],
+body[data-aktywna-zakladka="refresh"] .karta[data-zakladki~="refresh"] {
   display: block;
+}
+
+/* Moduł Refresh BUR */
+.refresh-opcje {
+  display: grid;
+  gap: var(--bur-space-2);
+  margin: var(--bur-space-3) 0;
+}
+
+.refresh-opcje label {
+  display: grid;
+  gap: var(--bur-space-1);
+}
+
+.refresh-opcje :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  padding: var(--bur-space-2);
+  font: inherit;
+  color: var(--bur-text);
+  background: var(--bur-bg);
+  border: 1px solid var(--bur-border-strong);
+  border-radius: 6px;
+}
+
+.refresh-temat {
+  margin: var(--bur-space-2) 0;
+  padding: var(--bur-space-2);
+  border: 1px solid var(--bur-border-strong);
+  border-radius: 6px;
+  background: var(--bur-surface-elevated);
+  overflow-wrap: anywhere;
+}
+
+.refresh-temat summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.refresh-temat ul {
+  padding: 0;
+  list-style: none;
+}
+
+.refresh-temat li {
+  padding: var(--bur-space-2) 0;
+  border-top: 1px solid var(--bur-border-strong);
+}
+
+.refresh-temat a {
+  color: var(--bur-focus);
+}
+
+.refresh-temat button {
+  margin-top: var(--bur-space-1);
+}
+
+.refresh-diagnostyka-dom {
+  max-height: 220px;
+  overflow: auto;
+  white-space: pre-wrap;
 }
 
 .liczniki-serii {

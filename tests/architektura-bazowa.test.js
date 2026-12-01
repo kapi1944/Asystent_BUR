@@ -53,6 +53,7 @@
         "shared/profile-dostawcow.js", "shared/komunikaty.js", "shared/szablony-harmonogramow.js",
         "shared/seria-ogloszen-bur.js", "shared/wyszukiwarka-semper.js", "background/klient-semper.js",
         "background/klient-iist.js", "orchestration/tab-job-runner.js",
+        "shared/refresh/refresh-model.js", "background/koordynator-refresh.js",
         "background/router-komunikatow.js", "background/koordynator-serii-bur.js"
       ];
       const oczekiwanyPanel = [
@@ -66,6 +67,8 @@
         "shared/parser-semper.js", "shared/parser-iist.js", "background/klient-iist.js",
         "shared/definicje-pol-bur.js", "shared/przygotowanie-wypelnienia-bur.js",
         "shared/feature-flags.js", "shared/panel-state.js", "router.js", "features/diagnostyka.js",
+        "shared/refresh/refresh-model.js", "shared/refresh/parser-kalendarza-semper.js", "shared/refresh/refresh-orkiestrator.js",
+        "background/orchestration/tab-job-runner.js", "features/refresh.js",
         "panel.js", "app.js"
       ];
 

@@ -13,6 +13,8 @@ importScripts(
   "klient-semper.js",
   "klient-iist.js",
   "orchestration/tab-job-runner.js",
+  "../shared/refresh/refresh-model.js",
+  "koordynator-refresh.js",
   "router-komunikatow.js",
   "koordynator-serii-bur.js"
 );

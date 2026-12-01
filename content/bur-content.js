@@ -58,11 +58,11 @@
     return "";
   }
 
-  function wykryjKontoBur() {
+  function wykryjKontoBur(opcje = {}) {
     const nazwaOrganizacji = odczytajNazweKontaBur();
     const profil = przestrzen.wykryjProfilPoNazwieKontaBur(nazwaOrganizacji);
     const wynik = { profilId: profil ? profil.id : null, nazwaOrganizacji: nazwaOrganizacji, nazwaProfilu: profil ? profil.nazwa : null };
-    if (JSON.stringify(wynik) !== JSON.stringify(ostatnieWykryteKontoBur)) {
+    if (!opcje?.bezPowiadomienia && JSON.stringify(wynik) !== JSON.stringify(ostatnieWykryteKontoBur)) {
       ostatnieWykryteKontoBur = wynik;
       if (chrome.runtime && typeof chrome.runtime.sendMessage === "function") {
         chrome.runtime.sendMessage({ typ: komunikaty.ZMIENIONO_WYKRYTE_KONTO_BUR, wynik: wynik });

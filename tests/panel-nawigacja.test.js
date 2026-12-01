@@ -84,13 +84,13 @@
     });
   }
 
-  test("Panel ma sześć pionowych przycisków nawigacji", function sprawdźPrzyciski() {
+  test("Panel ma siedem pionowych przycisków nawigacji", function sprawdźPrzyciski() {
     return Promise.all([pobierzPlik("../panel/panel.html"), pobierzPlik("../panel/panel.css")]).then(function sprawdźPliki(wyniki) {
       const przyciski = pobierzElementyNawigacji(wyniki[0]);
       const zakładki = przyciski.map(function pobierzZakładkę(przycisk) { return przycisk.dataset.przelaczZakladke; });
 
-      sprawdzRownosc(przyciski.length, 6, "Panel powinien zawierać sześć przycisków nawigacji.");
-      sprawdzRownosc(zakładki.join(","), "semper,checklista,terminy,seria,harmonogram,diagnostyka", "Kolejność zakładek jest niepoprawna.");
+      sprawdzRownosc(przyciski.length, 7, "Panel powinien zawierać siedem przycisków nawigacji.");
+      sprawdzRownosc(zakładki.join(","), "semper,checklista,terminy,seria,harmonogram,refresh,diagnostyka", "Kolejność zakładek jest niepoprawna.");
       sprawdzWarunek(/\.zakladki-panelu\s*\{[^}]*flex-direction:\s*column;/s.test(wyniki[1]), "Nawigacja musi być pionowa.");
       sprawdzWarunek(!/\.zakladki-panelu\s*\{[^}]*overflow-x:\s*auto;/s.test(wyniki[1]), "Nawigacja nie może wymagać poziomego przewijania.");
     });
@@ -155,7 +155,7 @@
   test("Przyciski przełączają sekcję kliknięciem oraz klawiaturą", function sprawdźObsługęPrzełączania() {
     return utwórzPanelTestowy(true).then(function sprawdźPanel(ramka) {
       const dokument = ramka.contentWindow.document;
-      const zakładki = ["semper", "terminy", "seria", "checklista", "harmonogram", "diagnostyka"];
+      const zakładki = ["semper", "terminy", "seria", "checklista", "harmonogram", "refresh", "diagnostyka"];
 
       zakładki.forEach(function sprawdźZakładkę(nazwa) {
         const przycisk = dokument.querySelector('[data-przelacz-zakladke="' + nazwa + '"]');
@@ -211,7 +211,7 @@
         sprawdzRownosc(przyciskIist.getAttribute("aria-pressed"), "true", "Profil IIST nie został aktywowany.");
         sprawdzRownosc(dokument.documentElement.style.getPropertyValue("--akcent"), "#2e89be", "Profil IIST musi zachować niebieski akcent.");
 
-        ["semper", "terminy", "seria", "checklista", "harmonogram", "diagnostyka"].forEach(function sprawdźZakładkę(nazwa) {
+        ["semper", "terminy", "seria", "checklista", "harmonogram", "refresh", "diagnostyka"].forEach(function sprawdźZakładkę(nazwa) {
           const przycisk = dokument.querySelector('[data-przelacz-zakladke="' + nazwa + '"]');
           przycisk.click();
           sprawdzRownosc(dokument.body.dataset.aktywnaZakladka, nazwa, "IIST nie przełączył zakładki " + nazwa + ".");
@@ -231,7 +231,7 @@
         ramka.contentWindow.requestAnimationFrame(resolve);
       }).then(function sprawdźZakładki() {
         const dokument = ramka.contentWindow.document;
-        ["semper", "terminy", "seria", "checklista", "harmonogram", "diagnostyka"].forEach(function sprawdźZakładkę(nazwa) {
+        ["semper", "terminy", "seria", "checklista", "harmonogram", "refresh", "diagnostyka"].forEach(function sprawdźZakładkę(nazwa) {
           dokument.querySelector('[data-przelacz-zakladke="' + nazwa + '"]').click();
           sprawdzWarunek(dokument.documentElement.scrollWidth <= dokument.documentElement.clientWidth, "Zakładka " + nazwa + " tworzy poziome przewijanie przy 320 px.");
         });

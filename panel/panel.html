@@ -46,6 +46,7 @@
         <button type="button" data-przelacz-zakladke="terminy" aria-pressed="false">📅 Terminy</button>
         <button type="button" data-przelacz-zakladke="seria" aria-pressed="false">🔫 Seria ogłoszeń</button>
         <button type="button" data-przelacz-zakladke="harmonogram" aria-pressed="false">🕑 Harmonogram</button>
+        <button type="button" data-przelacz-zakladke="refresh" aria-pressed="false" data-feature-przycisk="refresh">🔄 Refresh</button>
         <button type="button" data-przelacz-zakladke="diagnostyka" aria-pressed="false">🩺 Diagnostyka</button>
       </div>
     </nav>
@@ -286,7 +287,7 @@
         </dl>
       </section>
 
-      <section id="mount-refresh" class="karta" data-feature="refresh" hidden></section>
+      <section id="mount-refresh" class="karta" data-feature="refresh" data-zakladki="refresh" hidden></section>
     </main>
 
     <script src="../shared/storage/storage-keys.js"></script>
@@ -316,6 +317,11 @@
     <script src="shared/panel-state.js"></script>
     <script src="router.js"></script>
     <script src="features/diagnostyka.js"></script>
+    <script src="../shared/refresh/refresh-model.js"></script>
+    <script src="../shared/refresh/parser-kalendarza-semper.js"></script>
+    <script src="../shared/refresh/refresh-orkiestrator.js"></script>
+    <script src="../background/orchestration/tab-job-runner.js"></script>
+    <script src="features/refresh.js"></script>
     <script src="panel.js"></script>
     <script src="app.js"></script>
   </body>

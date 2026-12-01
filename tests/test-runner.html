@@ -4,6 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>BUR Asystent - testy</title>
+    <script>
+      window.błędyŁadowaniaTestów = [];
+      window.addEventListener("error", function zgłośBłądSkryptu(zdarzenie) {
+        if (zdarzenie.target.tagName === "SCRIPT") { window.błędyŁadowaniaTestów.push(zdarzenie.target.src); }
+      }, true);
+    </script>
     <style>
       body {
         margin: 24px;
@@ -79,6 +85,11 @@
     <script src="../background/klient-semper.js"></script>
     <script src="../background/klient-iist.js"></script>
     <script src="../background/orchestration/tab-job-runner.js"></script>
+    <script src="../shared/refresh/refresh-model.js"></script>
+    <script src="../shared/refresh/parser-kalendarza-semper.js"></script>
+    <script src="../shared/refresh/refresh-orkiestrator.js"></script>
+    <script src="../shared/refresh/adapter-bur-refresh.js"></script>
+    <script src="../background/koordynator-refresh.js"></script>
     <script src="../background/router-komunikatow.js"></script>
     <script src="../background/koordynator-serii-bur.js"></script>
     <script>
@@ -137,6 +148,7 @@
     <script src="niejednoznaczne-terminy-bur.test.js"></script>
     <script src="harmonogram-csv.test.js"></script>
     <script src="profile-dostawcow.test.js"></script>
+    <script src="refresh.test.js"></script>
     <script src="architektura-bazowa.test.js"></script>
     <script src="storage-api.test.js"></script>
     <script src="tab-job-runner.test.js"></script>

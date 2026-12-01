@@ -114,7 +114,10 @@
         "shared/przygotowanie-wypelnienia-bur.js",
         "shared/wypełniacz-bur.js",
         "content/bur-content.js",
-        "content/workflow-bur-dla-zadania.js"
+        "content/workflow-bur-dla-zadania.js",
+        "shared/refresh/refresh-model.js",
+        "shared/refresh/adapter-bur-refresh.js",
+        "content/refresh-bur.js"
       ],
       "run_at": "document_idle"
     }
