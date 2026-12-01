@@ -1,10 +1,8 @@
-const http = require("http");
-const fs = require("fs");
-const path = require("path");
+const http = require("node:http");
+const fs = require("node:fs");
+const ścieżka = require("node:path");
 
-const root = process.cwd();
-const port = 8765;
-
+const katalog = __dirname;
 const typy = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
@@ -12,34 +10,42 @@ const typy = {
   ".json": "application/json; charset=utf-8"
 };
 
-http.createServer((req, res) => {
-  let adres = decodeURIComponent(req.url.split("?")[0]);
-
-  if (adres === "/") {
-    adres = "/tests/test-runner.html";
-  }
-
-  const plik = path.join(root, adres);
-
-  if (!plik.startsWith(root)) {
-    res.writeHead(403);
-    res.end("Forbidden");
-    return;
-  }
-
-  fs.readFile(plik, (blad, dane) => {
-    if (blad) {
-      res.writeHead(404);
-      res.end("Not found: " + adres);
+function utwórzSerwerTestów() {
+  return http.createServer((żądanie, odpowiedź) => {
+    let adres;
+    try {
+      adres = decodeURIComponent(new URL(żądanie.url, "http://127.0.0.1").pathname);
+    } catch (błąd) {
+      odpowiedź.writeHead(400).end();
       return;
     }
 
-    res.writeHead(200, {
-      "Content-Type": typy[path.extname(plik)] || "text/plain; charset=utf-8"
+    if (adres === "/") { adres = "/tests/test-runner.html"; }
+
+    const plik = ścieżka.resolve(katalog, "." + adres);
+    if (!plik.startsWith(katalog + ścieżka.sep)) {
+      odpowiedź.writeHead(403).end();
+      return;
+    }
+
+    fs.readFile(plik, (błąd, dane) => {
+      if (błąd) {
+        odpowiedź.writeHead(404).end("Not found: " + adres);
+        return;
+      }
+
+      odpowiedź.writeHead(200, {
+        "Content-Type": typy[ścieżka.extname(plik)] || "text/plain; charset=utf-8"
+      }).end(dane);
     });
-    res.end(dane);
   });
-}).listen(port, "127.0.0.1", () => {
-  console.log("Serwer testowy działa:");
-  console.log("http://127.0.0.1:8765/tests/test-runner.html");
-});
+}
+
+if (require.main === module) {
+  const serwer = utwórzSerwerTestów();
+  serwer.listen(Number(process.argv[2] ?? 8765), "127.0.0.1", () => {
+    console.log("http://127.0.0.1:" + serwer.address().port + "/tests/test-runner.html");
+  });
+}
+
+module.exports = utwórzSerwerTestów;
