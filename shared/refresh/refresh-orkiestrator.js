@@ -244,17 +244,23 @@
       const wynik = await przestrzeń.pobierzWszystkieTerminyKalendarzaSemper({
         pobierzHtml, parsujHtml, url: zapytanie.adres.href, ustawione: zapytanie.ustawione
       });
-      if (!wynik.kompletne) { throw new Error(wynik.ostrzeżenia.join(" ")); }
-      return wynik.terminy;
+      if (!wynik.kompletne) {
+        const błąd = new Error(wynik.ostrzeżenia.join(" "));
+        błąd.diagnostyka = { faza, statystyki: wynik.statystyki };
+        throw błąd;
+      }
+      return wynik;
     };
 
     let wszystkie = [];
+    let statystykiWszystkich = null;
     if (!kwalifikacja || kwalifikacja.tematy.length) {
       const adres = przestrzeń.ADRES_KALENDARZA_SEMPER;
       const filtry = parsujHtml(await pobierzHtml(adres), adres).filtry;
       if (!kwalifikacja) {
-        const terminy = await pobierz("potwierdzone", filtry);
+        const { terminy, statystyki } = await pobierz("potwierdzone", filtry);
         kwalifikacja = (await zmieńSesję("zakwalifikowano", {
+          statystyki,
           terminy: terminy.filter((termin) => termin.potwierdzony !== false)
             .map((termin) => ({ ...termin, potwierdzony: true }))
         })).kwalifikacja;
@@ -262,7 +268,9 @@
 
       if (kwalifikacja.tematy.length) {
         if (!sesja.kwalifikacja) { await zmieńSesję("pobieranie"); }
-        wszystkie = await pobierz("wszystkie", filtry);
+        const pobrane = await pobierz("wszystkie", filtry);
+        wszystkie = pobrane.terminy;
+        statystykiWszystkich = pobrane.statystyki;
         if (!sesja.filtry.tytuł) {
           const klucze = new Set(kwalifikacja.terminy.map(przestrzeń.kluczTerminuRefresh));
           wszystkie = wszystkie.map((termin) => termin.potwierdzony == null && termin.ofertaId
@@ -272,7 +280,7 @@
     }
 
     await zmieńSesję("przygotuj");
-    return zmieńSesję("zakończ", { terminy: wszystkie });
+    return zmieńSesję("zakończ", { terminy: wszystkie, statystyki: statystykiWszystkich });
   }
 
   przestrzeń.przeanalizujKalendarzRefresh = przeanalizujKalendarzRefresh;

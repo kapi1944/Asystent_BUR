@@ -67,7 +67,7 @@
         "shared/parser-semper.js", "shared/parser-iist.js", "background/klient-iist.js",
         "shared/definicje-pol-bur.js", "shared/przygotowanie-wypelnienia-bur.js",
         "shared/feature-flags.js", "shared/panel-state.js", "router.js", "features/diagnostyka.js",
-        "shared/refresh/refresh-model.js", "shared/refresh/parser-kalendarza-semper.js", "shared/refresh/refresh-orkiestrator.js",
+        "shared/refresh/refresh-model.js", "shared/refresh/parser-kalendarza-semper.js", "shared/refresh/raport-diagnostyczny.js", "shared/refresh/refresh-orkiestrator.js",
         "background/orchestration/tab-job-runner.js", "features/refresh.js",
         "panel.js", "app.js"
       ];

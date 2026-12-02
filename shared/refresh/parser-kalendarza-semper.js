@@ -18,6 +18,10 @@
   }
 
   function odczytajPotwierdzenie(komórki) {
+    // Produkcyjny SEMPER oznacza „ostatnie wolne miejsca” znacznikiem div.gw w komórce z datą.
+    // Brak znacznika nie dowodzi braku potwierdzenia, więc zwraca null.
+    if (Array.from(komórki).some((komórka) => Array.from(komórka.querySelectorAll(".gw"))
+      .some((znacznik) => /ostatnie\s*(?:wolne\s*)?miejsca/i.test(oczyśćTekst(znacznik.textContent))))) { return true; }
     const tekst = Array.from(komórki).slice(5).flatMap((komórka) => [
       komórka.textContent, ...Array.from(komórka.querySelectorAll("[title], [aria-label], img[alt]")).flatMap((element) =>
         [element.getAttribute("title"), element.getAttribute("aria-label"), element.getAttribute("alt")])
@@ -181,11 +185,16 @@
     const ostrzeżenia = [];
     let liczbaSzkoleń = null;
     let liczbaStron = 0;
+    let duplikaty = 0;
+    let nierozpoznaneWiersze = 0;
+    let błędyPaginacji = 0;
 
     while (kolejka.length) {
       const { numer, url } = kolejka.shift();
       const wynik = zależności.parsujHtml(await zależności.pobierzHtml(url), url);
       liczbaStron += 1;
+      nierozpoznaneWiersze += wynik.niewczytaneWiersze || 0;
+      błędyPaginacji += wynik.błędyPaginacji || 0;
       if (liczbaSzkoleń === null) { liczbaSzkoleń = wynik.liczbaSzkoleń; }
       if (wynik.liczbaSzkoleń !== null && wynik.liczbaSzkoleń !== liczbaSzkoleń) {
         ostrzeżenia.push("Licznik szkoleń zmienił się w czasie pobierania.");
@@ -203,6 +212,7 @@
       for (const termin of wynik.terminy) {
         const klucz = przestrzeń.kluczTerminuRefresh(termin);
         const poprzedni = terminy.get(klucz);
+        if (poprzedni) { duplikaty += 1; }
         if (!poprzedni || poprzedni.potwierdzony == null) { terminy.set(klucz, termin); }
         else if (termin.potwierdzony != null && poprzedni.potwierdzony !== termin.potwierdzony) {
           ostrzeżenia.push("Sprzeczny status potwierdzenia terminu „" + termin.tytuł + "”.");
@@ -231,7 +241,18 @@
     } else if (liczbaSzkoleń !== terminy.size) {
       ostrzeżenia.push("SEMPER deklaruje " + liczbaSzkoleń + " szkoleń, a pobrano " + terminy.size + " terminów.");
     }
-    return { terminy: [...terminy.values()], liczbaSzkoleń, liczbaStron, ostrzeżenia, kompletne: ostrzeżenia.length === 0 };
+    const lista = [...terminy.values()];
+    return {
+      terminy: lista, liczbaSzkoleń, liczbaStron, ostrzeżenia, kompletne: ostrzeżenia.length === 0,
+      statystyki: {
+        liczbaStron, rekordyUnikalne: lista.length, zadeklarowanaLiczba: liczbaSzkoleń, duplikaty,
+        nierozpoznaneWiersze, błędyPaginacji,
+        potwierdzone: lista.filter((termin) => termin.potwierdzony === true).length,
+        niepotwierdzone: lista.filter((termin) => termin.potwierdzony === false).length,
+        statusNieznany: lista.filter((termin) => termin.potwierdzony == null).length,
+        ostrzeżenia: ostrzeżenia.slice(0, 10)
+      }
+    };
   }
 
   Object.assign(przestrzeń, {

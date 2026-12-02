@@ -29,6 +29,9 @@
       <summary>Diagnostyka Refresh</summary>
       <button type="button" data-refresh="diagnostyka">Odczytaj strukturę listy BUR</button>
       <pre class="refresh-diagnostyka-dom" data-refresh="struktura" hidden></pre>
+      <button type="button" data-refresh="raport">Kopiuj raport diagnostyczny</button>
+      <p class="opis-akcji">Raport zawiera liczniki, rozpoznane filtry i zanonimizowane fragmenty HTML. Nie zawiera haseł, ciasteczek ani tokenów. Jeśli Chrome zablokuje schowek, zaznacz i skopiuj tekst poniżej.</p>
+      <textarea readonly rows="8" class="refresh-diagnostyka-dom" data-refresh="raportTekst" hidden></textarea>
     </details>
     <p class="komunikat status-neutralny" role="status" data-refresh="status">Wczytuję sesję Refreshu…</p>
     <section data-refresh="wyniki" hidden>
@@ -188,7 +191,7 @@
             });
           } catch (błąd) {
             if (!kontroler.signal.aborted) {
-              await zmieńSesję("błąd", { błąd: błąd.message });
+              await zmieńSesję("błąd", { błąd: błąd.message, diagnostyka: błąd.diagnostyka });
             }
           }
         });
@@ -357,6 +360,60 @@
       }
     }
 
+    async function pobierzPróbkęSemper(faza, filtry, etykieta) {
+      const próba = { błąd: null };
+      try {
+        const zapytanie = przestrzeń.utwórzZapytanieKalendarzaSemper(filtry, sesja?.zakres || przestrzeń.obliczZakresDatRefresh(),
+          { kategoria: sesja?.filtry.kategoria ?? pola.kategoria.value, tytuł: sesja?.filtry.tytuł ?? "" }, faza);
+        const html = await pobierzHtml(zapytanie.adres.href);
+        const dokument = new DOMParser().parseFromString(html, "text/html");
+        return przestrzeń.zbierzPróbkęKalendarzaSemper(dokument, przestrzeń.parsujStronęKalendarzaSemper(dokument, zapytanie.adres.href), zapytanie.adres.href);
+      } catch (błąd) {
+        próba.błąd = etykieta + ": " + błąd.message;
+        return próba;
+      }
+    }
+
+    async function zbudujRaport() {
+      const wejście = { wersja: chromeApi.runtime.getManifest?.().version, sesja, próbySemper: {}, błędy: [] };
+      try {
+        const [karta] = await chromeApi.tabs.query({ active: true, currentWindow: true });
+        wejście.adresKarty = karta?.url || "";
+        if (przestrzeń.czyAdresListyUsługBur(karta?.url)) {
+          try {
+            const struktura = await odczytajZListyBur(komunikaty.REFRESH_BUR_DIAGNOSTYKA_DOM);
+            wejście.bur = struktura;
+            wejście.profil = struktura.profilKonta || null;
+          } catch (błąd) { wejście.błądBur = błąd.message; }
+        }
+      } catch (błąd) { wejście.błędy.push("Karta: " + błąd.message); }
+      try {
+        const adres = przestrzeń.ADRES_KALENDARZA_SEMPER;
+        const filtry = parsujHtml(await pobierzHtml(adres), adres).filtry;
+        wejście.próbySemper.potwierdzone = await pobierzPróbkęSemper("potwierdzone", filtry, "faza A");
+        wejście.próbySemper.wszystkie = await pobierzPróbkęSemper("wszystkie", filtry, "faza B");
+      } catch (błąd) { wejście.błędy.push("Formularz SEMPER: " + błąd.message); }
+      return przestrzeń.zbudujRaportDiagnostycznyRefresh(wejście).tekst;
+    }
+
+    async function kopiujRaport() {
+      pola.raport.disabled = true;
+      try {
+        const tekst = await zbudujRaport();
+        pola.raportTekst.value = tekst;
+        pola.raportTekst.hidden = false;
+        try {
+          await (dokument.defaultView?.navigator.clipboard || globalny.navigator.clipboard).writeText(tekst);
+          status("Raport diagnostyczny skopiowany do schowka.", "status-odczytano");
+        } catch (błąd) {
+          pola.raportTekst.select();
+          status("Nie udało się użyć schowka. Zaznacz i skopiuj raport z pola poniżej.", "status-ostrzezenie");
+        }
+      } finally {
+        pola.raport.disabled = false;
+      }
+    }
+
     async function porównajBur() {
       pola.bur.disabled = true;
       try {
@@ -382,6 +439,7 @@
       pola.zatrzymaj.addEventListener("click", () => wyślij("wstrzymaj", { id: sesja.id, próba: sesja.próba }).catch(zgłośBłąd));
       pola.diagnostyka.addEventListener("click", () => pokażStrukturęBur().catch(zgłośBłąd));
       pola.bur.addEventListener("click", () => porównajBur().catch(zgłośBłąd));
+      pola.raport.addEventListener("click", () => kopiujRaport().catch(zgłośBłąd));
       for (const pole of [pola.szukaj, pola.sortuj, pola.widoczność]) { pole.addEventListener("input", renderujListę); }
 
       const nasłuch = (zmiany, obszar) => {
